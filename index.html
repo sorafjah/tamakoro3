@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>３D玉ころがし３</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<meta name="description" content="iPadやスマホを傾けて玉を転がす3Dゲーム。めいろ、おとしあな、てきをよけてゴールへ。">
+<meta property="og:title" content="３D玉ころがし３"><meta property="og:description" content="傾けて、転がして、ゴールへ。全15レベル。"><meta property="og:image" content="https://sorafjah.github.io/tamakoro3/ogp.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="玉ころがし３">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261230a">
+</head>
+<body>
+<!-- build 2026-12-30a -->
+<div id="root">
+  <canvas id="gl"></canvas>
+  <div id="pad"><i></i></div>
+  <div id="barA" class="bar">
+    <button id="bLv" aria-label="レベルをえらぶ"><small>レベル</small><b id="lvN">1</b></button>
+    <div id="time"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8.5"/><path d="M12 8.5V13l3 2M9.5 2.5h5"/></svg><b id="tm">2:00</b></div>
+    <div id="stars"></div>
+  </div>
+  <div id="barB" class="bar">
+    <div id="ic">
+      <button id="bHelp" aria-label="あそびかた">？</button>
+      <button id="bSet" aria-label="せってい"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.3"/><circle cx="9" cy="17" r="2.3"/></svg></button>
+      <button id="bSnd" aria-label="おと"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15 9a4.5 4.5 0 0 1 0 6M17.5 6.5a8 8 0 0 1 0 11"/><path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button>
+      <button id="bRe" aria-label="やりなおす"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.2-5.1L4.5 9.4M4.5 4.5v5h5"/></svg></button>
+    </div>
+    <button id="bFlat"><span id="bub"><i></i></span><span class="lb"><ruby>平<rt>たい</rt></ruby>らにする</span></button>
+  </div>
+  <div id="ver">v2026-12-30a</div>
+  <div id="big"></div><div id="toast"></div>
+
+  <section id="help" class="ov show"><div class="card">
+    <h1>３D<ruby>玉<rt>たま</rt></ruby>ころがし<span>３</span></h1>
+    <div class="how">
+      <figure><svg viewBox="0 0 160 96"><g class="rock"><rect x="22" y="18" width="116" height="62" rx="9" fill="#334155"/><rect x="29" y="24" width="102" height="50" rx="4" fill="#8fd18a"/><g class="run"><circle cx="80" cy="49" r="10" fill="#ff7a2f"/><path d="M73 42q7 7 14 0M73 56q7-7 14 0" stroke="#fff" stroke-width="3" fill="none"/></g></g><g fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 36q-5 13 0 26M4 56l5 7 6-6"/><path d="M151 36q5 13 0 26M145 57l6 6 5-7"/></g></svg><figcaption><ruby>傾<rt>かたむ</rt></ruby>けると <ruby>転<rt>ころ</rt></ruby>がる</figcaption></figure>
+      <figure><svg viewBox="0 0 160 96"><rect x="4" y="10" width="152" height="76" rx="9" fill="#dff3e3"/><path d="M34 60h70" stroke="#94a3b8" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round"/><circle cx="30" cy="60" r="11" fill="#ff7a2f"/><path d="M23 53q7 7 14 0M23 67q7-7 14 0" stroke="#fff" stroke-width="3" fill="none"/><path d="M75 26l5 10 11 1-8 8 2 11-10-5-10 5 2-11-8-8 11-1z" fill="#ffc531" stroke="#c98a00" stroke-width="2" stroke-linejoin="round"/><circle cx="124" cy="61" r="16" fill="#0d7a48" stroke="#2ee58b" stroke-width="6"/><path d="M138 50V18" stroke="#475569" stroke-width="3"/><path d="M137 18l-24 9 24 9z" fill="#12b76a"/></svg><figcaption><ruby>緑<rt>みどり</rt></ruby>の あなが ゴール</figcaption></figure>
+      <figure><svg viewBox="0 0 160 96"><path d="M20 78l92-44" stroke="#334155" stroke-width="10" stroke-linecap="round"/><circle cx="70" cy="37" r="10" fill="#ff7a2f"/><rect x="96" y="12" width="54" height="54" rx="14" fill="#2563eb"/><circle cx="123" cy="39" r="16" fill="none" stroke="#fff" stroke-width="3"/><circle cx="123" cy="39" r="6" fill="#fff"/><path class="tapf" d="M126 88V60q0-5 5-5t5 5v11l9 2q6 1 5 8l-1 7z" fill="#ffe0c2" stroke="#7c4a21" stroke-width="2.5" stroke-linejoin="round"/></svg><figcaption><ruby>押<rt>お</rt></ruby>すと <ruby>今<rt>いま</rt></ruby>の <ruby>持<rt>も</rt></ruby>ち<ruby>方<rt>かた</rt></ruby>が <ruby>平<rt>たい</rt></ruby>ら</figcaption></figure>
+    </div>
+    <button class="go" id="go">はじめる</button>
+  </div></section>
+
+  <section id="ask" class="ov"><div class="card small">
+    <h2><ruby>傾<rt>かたむ</rt></ruby>きが <ruby>使<rt>つか</rt></ruby>えません</h2>
+    <p>つぎに 出てくる <ruby>画面<rt>がめん</rt></ruby>で「<ruby>許可<rt>きょか</rt></ruby>」を <ruby>押<rt>お</rt></ruby>してね。<br>出ないときは、Safariを とじて もう<ruby>一度<rt>いちど</rt></ruby> <ruby>開<rt>ひら</rt></ruby>いてね。</p>
+    <div class="row"><button class="go" id="askRe">もう<ruby>一度<rt>いちど</rt></ruby></button><button class="sub" id="askFin"><ruby>指<rt>ゆび</rt></ruby>で あそぶ</button></div>
+  </div></section>
+
+  <section id="levels" class="ov"><div class="card"><button class="x" aria-label="とじる">×</button><h2>レベルを えらぶ</h2><div id="grid"></div></div></section>
+
+  <section id="set" class="ov"><div class="card"><button class="x" aria-label="とじる">×</button><h2>せってい</h2>
+    <div class="opt"><b><ruby>転<rt>ころ</rt></ruby>がる <ruby>速<rt>はや</rt></ruby>さ</b><div class="seg" id="sSpeed"><button data-v="slow">ゆっくり</button><button data-v="mid">ふつう</button><button data-v="fast"><ruby>速<rt>はや</rt></ruby>い</button></div></div>
+    <div class="opt"><b><ruby>時間<rt>じかん</rt></ruby></b><div class="seg" id="sTime"></div></div>
+    <div class="opt"><b>うごかし<ruby>方<rt>かた</rt></ruby></b><div class="seg" id="sIn"><button data-v="tilt"><ruby>傾<rt>かたむ</rt></ruby>ける</button><button data-v="drag"><ruby>指<rt>ゆび</rt></ruby>で なぞる</button></div></div>
+    <div class="opt" id="fixRow"><b>ちがう ほうへ <ruby>転<rt>ころ</rt></ruby>がるとき</b><button class="sub" id="bFix"><ruby>向<rt>む</rt></ruby>きを <ruby>回<rt>まわ</rt></ruby>す <span id="fixN">0°</span></button></div>
+  </div></section>
+
+  <section id="clear" class="ov low"><div class="card small"><h2 id="clT">クリア！</h2><div id="clS"></div><div class="row"><button class="go" id="next">つぎへ</button><button class="sub" id="again">もう<ruby>一度<rt>いちど</rt></ruby></button><button class="sub" id="toLv">えらぶ</button></div></div></section>
+  <section id="timeup" class="ov"><div class="card small"><h2><ruby>時間<rt>じかん</rt></ruby>に なりました</h2><div class="row"><button class="go" id="more">つづける <small>＋1<ruby>分<rt>ぷん</rt></ruby></small></button><button class="sub" id="tuRe">はじめから</button><button class="sub" id="tuLv">えらぶ</button></div></div></section>
+</div>
+<div id="insets"></div><div id="full"></div>
+<script type="module" src="js/main.js?v=20261230a"></script>
+</body>
+</html>
