@@ -1,9 +1,9 @@
-import { CFG, VERSION } from './cfg.js?v=20261230b';
-import { LEVELS, GROUPS } from './levels.js?v=20261230b';
-import { Sim } from './sim.js?v=20261230b';
-import { View } from './view.js?v=20261230b';
-import { Audio2 } from './audio.js?v=20261230b';
-import { down, lean, toScreen, guessAngle, curve } from './tilt.js?v=20261230b';
+import { CFG, VERSION } from './cfg.js?v=20261230c';
+import { LEVELS, GROUPS } from './levels.js?v=20261230c';
+import { Sim } from './sim.js?v=20261230c';
+import { View } from './view.js?v=20261230c';
+import { Audio2 } from './audio.js?v=20261230c';
+import { down, lean, toScreen, guessAngle, curve } from './tilt.js?v=20261230c';
 const $ = (s) => document.querySelector(s), root = $('#root'), sim = new Sim(), view = new View($('#gl')), au = new Audio2();
 const TOUCH = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);

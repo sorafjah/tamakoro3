@@ -1,6 +1,6 @@
 // 見た目（three.js）。絵もようは Canvas で作る
-import * as T from './three.js?v=20261230b';
-import { CFG } from './cfg.js?v=20261230b';
+import * as T from './three.js?v=20261230c';
+import { CFG } from './cfg.js?v=20261230c';
 const LOOK = {
   open: { bg: ['#dff3e3', '#9fd0b4'], floor: '#8fcf86', floor2: '#84c67c', wall: '#fff6e0', rim: '#b9824f', kind: 'felt' },
   maze: { bg: ['#fdeed6', '#e2b98a'], floor: '#edc890', floor2: '#dfb477', wall: '#8f5630', rim: '#6f4024', kind: 'wood' },
@@ -19,6 +19,7 @@ const ballTex = () => cv(512, 256, (g, W, H) => { // もようで転がりが見
   g.fillStyle = '#ff7a2f'; g.fillRect(0, 0, W, H);
   g.fillStyle = '#fffaf0'; for (let k = 0; k < 4; k++) { g.beginPath(); for (let y = 0; y <= H; y += 8) g.lineTo(k * 128 + Math.sin(y / H * 6.28) * 26, y); for (let y = H; y >= 0; y -= 8) g.lineTo(k * 128 + 50 + Math.sin(y / H * 6.28) * 26, y); g.fill(); }
 });
+const CUP = CFG.ball.r * 2 + 0.03; // あなの深さ
 export class View {
   constructor(canvas) {
     const r = this.r = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -46,18 +47,16 @@ export class View {
     const flat = (geo) => { geo.rotateX(Math.PI / 2); return geo; };
     const fg = new T.ShapeGeometry(fs, 28), uv = fg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / lv.w, 1 - uv.getY(i) / lv.h);
     const fm = add(flat(fg), M({ map: floorTex(L, lv.w, lv.h), roughness: 0.85, side: T.BackSide }), 0, 1); { const nn = fm.geometry.attributes.normal; for (let i = 0; i < nn.count; i++) nn.setXYZ(i, 0, -1, 0); }
-    // あな：ななめのふち → 深くなるほど暗い筒 → 底。まわりに立体の輪っか
+    // あな：玉がちょうど収まる深さのくぼみ。まわりに立体の輪っか
     const pit = (p, r, c) => {
-      const lip = add(new T.CylinderGeometry(r, r * 0.8, 0.2, 40, 1, true), M({ color: c.lip, roughness: 0.45, side: T.BackSide }), 0, 1); lip.position.set(p[0], -0.1, p[1]);
-      const t = cv(4, 128, (g2) => { const k = g2.createLinearGradient(0, 0, 0, 128); k.addColorStop(0, c.top); k.addColorStop(1, c.deep); g2.fillStyle = k; g2.fillRect(0, 0, 4, 128); g2.fillStyle = c.line; for (let i = 0; i < 4; i++) { g2.globalAlpha = 0.5 - i * 0.11; g2.fillRect(0, 14 + i * 28, 4, 7); } });
-      const tube = add(new T.CylinderGeometry(r * 0.8, r * 0.62, 1.1, 40, 1, true), new T.MeshBasicMaterial({ map: t, side: T.BackSide })); tube.position.set(p[0], -0.75, p[1]);
-      const u = add(new T.CircleGeometry(r * 0.64, 32).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: c.deep })); u.position.set(p[0], -1.29, p[1]);
+      const q = [[0, -CUP], [r * 0.5, -CUP], [r * 0.72, -CUP + 0.04], [r * 0.84, -CUP + 0.13], [r * 0.88, -0.2], [r, 0]].map((v) => new T.Vector2(...v));
+      const cup = add(new T.LatheGeometry(q, 40), M({ color: c.cup, roughness: 0.55, side: T.DoubleSide }), 0, 1); cup.position.set(p[0], 0, p[1]);
       const o = add(new T.TorusGeometry(r + 0.035, c.w, 14, 48).rotateX(Math.PI / 2), M({ color: c.ring, roughness: 0.3, emissive: c.ring, emissiveIntensity: 0.12 }), 1, 1); o.position.set(p[0], 0.03, p[1]);
     };
     const ring = (p, r, w, mat, y = 0.012) => { const m = add(new T.RingGeometry(r, r + w, 40).rotateX(-Math.PI / 2), mat, 0, 1); m.position.set(p[0], y, p[1]); return m; };
-    lv.holes.forEach((p) => pit(p, CFG.hole.r, { lip: '#8a4a3c', top: '#6b3a35', deep: '#0a0508', line: '#d98a6a', ring: '#ff6b45', w: 0.06 }));
+    lv.holes.forEach((p) => pit(p, CFG.hole.r, { cup: '#7c3a30', ring: '#ff6b45', w: 0.06 }));
     // ゴール：緑に光る輪と旗
-    pit(lv.goal, CFG.goal.r, { lip: '#35d684', top: '#22b56c', deep: '#065a34', line: '#b6ffd8', ring: '#12b76a', w: 0.065 });
+    pit(lv.goal, CFG.goal.r, { cup: '#1fa866', ring: '#12b76a', w: 0.065 });
     this.halo = ring(lv.goal, CFG.goal.r + 0.06, 0.13, new T.MeshBasicMaterial({ color: '#2ee58b', transparent: true, opacity: 0.5, depthWrite: false }), 0.016);
     // わく と かべ
     const rim = new T.Shape(), a = 0.3, rr = 0.28, W = lv.w, H = lv.h; rim.moveTo(-a + rr, -a); rim.lineTo(W + a - rr, -a); rim.quadraticCurveTo(W + a, -a, W + a, -a + rr); rim.lineTo(W + a, H + a - rr); rim.quadraticCurveTo(W + a, H + a, W + a - rr, H + a); rim.lineTo(-a + rr, H + a); rim.quadraticCurveTo(-a, H + a, -a, H + a - rr); rim.lineTo(-a, -a + rr); rim.quadraticCurveTo(-a, -a, -a + rr, -a);
@@ -99,10 +98,11 @@ export class View {
   draw(sim, dt, tx, ty) {
     this.t += dt; const k = 1 - Math.exp(-dt * 9), t = this.t, b = sim.ball; this.lx += (tx - this.lx) * k; this.ly += (ty - this.ly) * k; this.lean.rotation.set(this.ly * CFG.view.lean, 0, -this.lx * CFG.view.lean);
     const R = CFG.ball.r, m = sim.mode; let y = R, sc = 1;
-    if (m === 'goal' || m === 'fall') { const u = 1 - sim.wait / (m === 'goal' ? 0.9 : 0.75); y = R - Math.min(1, u * 1.6) ** 2 * 1.3; sc = 1 - 0.3 * Math.min(1, u * 1.6); } else if (m === 'done') y = -9; else if (m === 'foe') { const u = 1 - sim.wait / 0.75; y = R + Math.sin(Math.min(1, u) * Math.PI) * 1.1; sc = 1 - u * u * 0.9; }
+    // 穴に入ったら、底で小さくはずんで収まる
+    if (m === 'goal' || m === 'fall') { const u = (m === 'goal' ? 0.9 : 0.75) - sim.wait, k2 = Math.min(1, u / 0.26); y = R - (CUP - 0.01) * k2 * k2 + (u > 0.26 && u < 0.44 ? Math.sin((u - 0.26) / 0.18 * Math.PI) * 0.09 : 0); } else if (m === 'done') y = R - CUP + 0.01; else if (m === 'foe') { const u = 1 - sim.wait / 0.75; y = R + Math.sin(Math.min(1, u) * Math.PI) * 1.1; sc = 1 - u * u * 0.9; }
     if (sim.mode === 'roll' && sim.wait > 0 && sim.tries) sc = Math.min(1, 1.2 - sim.wait * 2);
     if (this.last && m === 'roll') { const dx = b.x - this.last[0], dz = b.y - this.last[1], d = Math.hypot(dx, dz); if (d > 1e-5 && d < 0.8) this.ball.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(dz / d, 0, -dx / d), d / R)); } this.last = [b.x, b.y];
-    this.ball.position.set(b.x, y, b.y); this.ball.scale.setScalar(Math.max(0.05, sc)); this.ball.visible = m !== 'done';
+    this.ball.position.set(b.x, y, b.y); this.ball.scale.setScalar(Math.max(0.05, sc)); this.ball.visible = true;
     this.halo.scale.setScalar(1); this.halo.material.opacity = 0.35 + 0.3 * Math.sin(t * 3.5); const back = this.port ? Math.PI / 2 : 0;
     for (const f of [this.gf, ...this.flags]) { f.rotation.order = 'YXZ'; f.rotation.set(-0.95, back, Math.sin(t * 2.4) * 0.07); }
     this.flags.forEach((f, i) => { const on = sim.flag === i; f.userData.f.material.color.set(on ? '#2f80ff' : '#8db8f5'); f.userData.ring.color.set(on ? '#2f80ff' : '#8db8f5'); });

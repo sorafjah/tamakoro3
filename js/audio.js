@@ -16,7 +16,7 @@ export class Audio2 {
   bump(v) { if (!this.c || this.c.currentTime - (this.lb || 0) < 0.05) return; this.lb = this.c.currentTime; const k = Math.min(1, v / 4); this.tone(190 + k * 60, 0.13, { v: 0.15 + k * 0.5, to: 90, a: 0.002 }); this.tone(620 + Math.random() * 90, 0.05, { w: 'triangle', v: 0.05 + k * 0.2, a: 0.001 }); }
   star(n) { const f = [784, 988, 1175][Math.max(0, n - 1) % 3]; this.tone(f, 0.35, { v: 0.25 }); this.tone(f * 1.5, 0.45, { v: 0.18, at: 0.08 }); this.tone(f * 2, 0.5, { v: 0.1, at: 0.16 }); }
   flag() { this.tone(523, 0.16, { w: 'triangle', v: 0.25 }); this.tone(784, 0.3, { w: 'triangle', v: 0.25, at: 0.12 }); }
-  fall() { this.tone(520, 0.55, { v: 0.28, to: 110 }); }
+  fall() { this.tone(420, 0.26, { v: 0.24, to: 190 }); this.tone(150, 0.14, { v: 0.5, to: 90, at: 0.25 }); this.tone(170, 0.1, { v: 0.2, to: 110, at: 0.43 }); }
   foe() { this.tone(260, 0.12, { w: 'triangle', v: 0.35, to: 520 }); this.tone(520, 0.4, { v: 0.22, to: 150, at: 0.12 }); }
   goal() { this.tone(300, 0.25, { v: 0.25, to: 140 }); [523, 659, 784, 1047, 1319].forEach((f, i) => { this.tone(f, 0.5, { w: 'triangle', v: 0.24, at: 0.2 + i * 0.09 }); this.tone(f / 2, 0.5, { v: 0.12, at: 0.2 + i * 0.09 }); }); }
   time() { this.tone(660, 0.25, { v: 0.22 }); this.tone(523, 0.45, { v: 0.22, at: 0.22 }); }
