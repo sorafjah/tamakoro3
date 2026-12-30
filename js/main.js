@@ -1,9 +1,9 @@
-import { CFG, VERSION } from './cfg.js?v=20261230a';
-import { LEVELS, GROUPS } from './levels.js?v=20261230a';
-import { Sim } from './sim.js?v=20261230a';
-import { View } from './view.js?v=20261230a';
-import { Audio2 } from './audio.js?v=20261230a';
-import { down, lean, toScreen, guessAngle, curve } from './tilt.js?v=20261230a';
+import { CFG, VERSION } from './cfg.js?v=20261230b';
+import { LEVELS, GROUPS } from './levels.js?v=20261230b';
+import { Sim } from './sim.js?v=20261230b';
+import { View } from './view.js?v=20261230b';
+import { Audio2 } from './audio.js?v=20261230b';
+import { down, lean, toScreen, guessAngle, curve } from './tilt.js?v=20261230b';
 const $ = (s) => document.querySelector(s), root = $('#root'), sim = new Sim(), view = new View($('#gl')), au = new Audio2();
 const TOUCH = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
@@ -57,7 +57,7 @@ function show(st) { G.state = st; ovs.forEach((o) => o.classList.toggle('show', 
 async function awake() { try { if (!wakeL) { wakeL = await navigator.wakeLock?.request('screen'); wakeL?.addEventListener('release', () => { wakeL = null; }); } } catch { wakeL = null; } } // 触らずに遊ぶので、画面が消えないようにする
 function start(i) {
   readAngle(true); lockA = curA; sim.load(i); view.load(sim.lv); show('ready'); stT = 0.9; big(`レベル ${i + 1}`, 0.8); hud(true); awake(); screen.orientation?.lock?.(screen.orientation.type)?.catch?.(() => {});
-  if (i === 7) setTimeout(() => toast('<ruby>黒<rt>くろ</rt></ruby>い あなに おちないでね'), 900); if (i === 11) setTimeout(() => toast('<ruby>赤<rt>あか</rt></ruby>い てきに さわらないでね'), 900);
+  if (i === 7) setTimeout(() => toast('<ruby>赤<rt>あか</rt></ruby>い あなに おちないでね'), 900); if (i === 11) setTimeout(() => toast('<ruby>赤<rt>あか</rt></ruby>い てきに さわらないでね'), 900);
 }
 let back = null; // 説明や設定を開いたとき、もどる先
 function open(id) { if (G.state === id) return; if (locked()) back = G.state; show(id); if (id === 'levels') grid(); if (id === 'set') setUI(); }

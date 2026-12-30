@@ -1,0 +1,1 @@
+import{open}from'./lib.mjs';const[w,h,n,l,x,y]=process.argv.slice(2);const g=await open(+w,+h,{dpr:2});await g.ev(([l,x,y])=>{const G=__game;G.mode='drag';G.api.start(l);G.api.tick(200);G.sim.ball.x=x;G.sim.ball.y=y;G.view.draw(G.sim,0,0,0)},[+l,+x,+y]);await g.p.screenshot({path:`/tmp/t/h-${n}.jpg`,type:'jpeg'});console.log(n,g.err);await g.close();

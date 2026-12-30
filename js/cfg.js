@@ -1,5 +1,5 @@
 // 調整値はここにまとめる（長さの単位は「マス」、時間は秒）
-export const VERSION = '2026-12-30a';
+export const VERSION = '2026-12-30b';
 export const CFG = {
   ball: { r: 0.26 },
   // 傾きの効き具合。acc=いちばん傾けたときの加速、max=最高の速さ、full=何度で最大になるか

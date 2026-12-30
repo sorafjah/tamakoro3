@@ -1,6 +1,6 @@
 // 玉の動きとルール（画面なしで動く。x=右、y=手前。横長の台が基準）
-import { CFG } from './cfg.js?v=20261230a';
-import { parse } from './levels.js?v=20261230a';
+import { CFG } from './cfg.js?v=20261230b';
+import { parse } from './levels.js?v=20261230b';
 export class Sim {
   constructor() { this.speed = 'mid'; this.limit = CFG.time.def * 60; this.load(0); }
   load(i) {
